@@ -54,15 +54,22 @@ Add two countries with full data coverage:
 4. DOIT 工廠設立許可 — 公司設立 (COMPANY_REG)
 5. 越南企業法公司設立 — 公司設立 (COMPANY_REG)
 
+> Note: Vietnam has two COMPANY_REG entries (DOIT factory permit + Enterprise Law entity registration) because they are distinct legal requirements applied at different stages. The planner aggregates per-domain using **SUM** within a domain, so Vietnam COMPANY_REG will correctly show combined time and cost.
+
+**All TWN/VNM seed regulations MUST include non-null `typical_timeline_days` and `estimated_cost_usd`.** The planner calculation depends on these fields. Any null value will be treated as 0 (i.e., skipped in aggregation) with a warning log.
+
 ### 3.2 ESG / Carbon Compliance Fields
 
 Add 4 optional fields to existing `regulations` table:
 
 ```python
+# SQLModel fields (stored in SQLite — must match existing JSON-string pattern)
 carbon_requirement: Optional[str]      # e.g. "供應商需減碳 30% by 2030"
 esg_score: Optional[int]               # 1–5 scale (5 = strictest ESG requirements)
 renewable_energy_target: Optional[str] # e.g. "100% 再生能源 by 2025"
-esg_tags: Optional[list[str]]          # e.g. ["carbon", "waste", "human_rights"]
+esg_tags: Optional[str]                # JSON-encoded string, e.g. '["carbon","waste"]'
+                                       # Matches existing pattern: product_categories, industry_tags
+                                       # Deserialized to list[str] in Pydantic response schema
 ```
 
 **UI changes:**
@@ -85,8 +92,9 @@ esg_tags: Optional[list[str]]          # e.g. ["carbon", "waste", "human_rights"
 **API endpoint:**
 ```
 GET /api/v1/market/intelligence
-→ { countries: [{ id, name_zh, market_size_usd_b, cagr_pct, year, drivers, challenges }] }
+→ { countries: [{ id, name_zh, market_size_usd_b, cagr_pct, year, drivers, challenges, opportunities }] }
 ```
+> `opportunities` is included in the API response (sourced from `market_intelligence.json`) and displayed in the Country Detail Panel.
 
 **Navigation:** Add "市場情報" link to top navbar (between "國家比較" and "AI 助手").
 
@@ -104,19 +112,28 @@ Step 3: 查看規劃結果  → timeline comparison + Gantt chart + download
 
 **Calculation logic (backend):**
 
+**Aggregation unit:** First, collapse each (country, domain) pair into a single representative value:
+- `pair_days = SUM(typical_timeline_days)` for all regulations in that country-domain (null → 0)
+- `pair_cost = SUM(estimated_cost_usd)` for all regulations in that country-domain (null → 0)
+
+Then across all selected (country, domain) pairs:
+
 ```
 Parallel strategy:
-  total_time = MAX(timeline_days per country-domain pair) + 30 days (doc prep overlap)
-  total_cost = SUM(avg_cost_usd per country-domain pair)
+  total_days = MAX(pair_days across all pairs)   # longest single track determines total
+  total_cost = SUM(pair_cost across all pairs)   # all run simultaneously, costs still stack
 
 Sequential strategy:
-  total_time = SUM(timeline_days per country-domain pair) × 0.85  (document reuse discount)
-  total_cost = SUM(avg_cost_usd per country-domain pair)
+  total_days = SUM(pair_days across all pairs) × 0.85   # 15% document reuse discount
+  total_cost = SUM(pair_cost across all pairs)
 
-Recommendation: parallel if total_time savings > 60 days, else sequential
+savings_days = sequential.total_days - parallel.total_days
+recommended  = "parallel" if savings_days > 60 else "sequential"
 ```
 
-**API endpoint:**
+> The parallel strategy uses pure MAX (no fixed adder). The 0.85 sequential discount reflects shared documentation, legal entity setup, and test report reuse across markets.
+
+**API endpoints:**
 ```
 POST /api/v1/planner/calculate
 Body: { countries: string[], domains: string[] }
@@ -126,11 +143,22 @@ Body: { countries: string[], domains: string[] }
     recommended: "parallel" | "sequential",
     savings_days: number
   }
+
+POST /api/v1/planner/export
+Body: same as /calculate response
+→ PDF file (application/pdf)
 ```
+
+**Error responses for `/planner/calculate`:**
+| Code | Condition |
+|------|-----------|
+| 400 | `countries` or `domains` array is empty |
+| 422 | Unknown country code or domain code |
+| 404 | No regulations found for any of the selected country-domain combinations |
 
 **Gantt chart:** Horizontal bar chart per country-domain pair, rendered with Recharts `BarChart` in horizontal layout.
 
-**Export:** "下載 PDF 規劃報告" button reuses existing `/reports/generate` endpoint with `format: "pdf"` and planner-specific data.
+**Export:** "下載 PDF 規劃報告" uses a dedicated endpoint `POST /api/v1/planner/export` (not `/reports/generate`, which has an incompatible schema focused on compliance tables). This endpoint accepts the same planner calculation result and renders a planner-specific PDF layout: summary table + Gantt timeline + recommendation.
 
 **Navigation:** Add "時程規劃" link to top navbar (after "市場情報").
 
@@ -149,11 +177,13 @@ After:   `總覽 | 法規查詢 | 國家比較 | 市場情報 | 時程規劃 | A
 ### Backend changes
 ```
 backend/
+├── main.py                      MODIFY: +include_router for market + planner
 ├── app/
-│   ├── models/regulation.py     MODIFY: +4 ESG fields
+│   ├── models/regulation.py     MODIFY: +4 ESG fields (esg_tags as Optional[str])
 │   ├── routers/
+│   │   ├── compare.py           MODIFY: update _DEFAULT_COUNTRIES to include TWN,VNM
 │   │   ├── market.py            NEW: market intelligence endpoint
-│   │   └── planner.py           NEW: timeline calculation endpoint
+│   │   └── planner.py           NEW: calculate + export endpoints
 │   └── schemas/
 │       ├── regulation.py        MODIFY: +ESG fields in response schema
 │       ├── market.py            NEW: MarketIntelligenceResponse
@@ -193,7 +223,7 @@ frontend/
 
 ### Dependencies to add
 ```json
-"recharts": "^2.x"   // charts for market intelligence + Gantt
+"recharts": "^2.13.0"   // charts for market intelligence + Gantt; pinned to v2 API
 ```
 
 ---
