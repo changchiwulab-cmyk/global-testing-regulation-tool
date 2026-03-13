@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "/Users/changchiwu/Documents/全球檢測法法規工具分析/backend/.venv/bin/uvicorn",
+      "runtimeArgs": ["main:app", "--reload", "--host", "0.0.0.0", "--port", "8000", "--app-dir", "/Users/changchiwu/Documents/全球檢測法法規工具分析/backend"],
+      "port": 8000
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "/Users/changchiwu/.nvm/versions/node/v20.20.0/bin/node",
+      "runtimeArgs": ["/Users/changchiwu/Documents/全球檢測法法規工具分析/frontend/node_modules/.bin/next", "dev", "/Users/changchiwu/Documents/全球檢測法法規工具分析/frontend", "--port", "3000"],
+      "port": 3000
+    }
+  ]
+}

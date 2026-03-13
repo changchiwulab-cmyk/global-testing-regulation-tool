@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Load JSON seed data into the SQLite database."""
+import sys
+import json
+from datetime import date
+from pathlib import Path
+
+# Add parent to path
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
+from sqlmodel import Session
+from app.database import create_db_and_tables, engine
+from app.models import Country, Domain, Regulation
+
+
+COUNTRIES = [
+    {"id": "USA", "name_en": "United States", "name_zh": "美國", "flag_emoji": "🇺🇸", "region": "North America", "currency": "USD"},
+    {"id": "EU",  "name_en": "European Union", "name_zh": "歐盟", "flag_emoji": "🇪🇺", "region": "Europe", "currency": "EUR"},
+    {"id": "JPN", "name_en": "Japan", "name_zh": "日本", "flag_emoji": "🇯🇵", "region": "Asia Pacific", "currency": "JPY"},
+    {"id": "CHN", "name_en": "China", "name_zh": "中國", "flag_emoji": "🇨🇳", "region": "Asia Pacific", "currency": "CNY"},
+]
+
+DOMAINS = [
+    {"code": "PRODUCT_SAFETY", "name_en": "Product Safety Certification", "name_zh": "產品安全認證",
+     "description": "Safety certifications required for products (CE, FCC, UL, PSE, CCC, etc.)", "icon": "shield"},
+    {"code": "FOOD_MEDICAL",   "name_en": "Food & Medical Testing",       "name_zh": "食品/醫療檢測",
+     "description": "Regulatory requirements for food and medical products", "icon": "medical"},
+    {"code": "ENV_CHEMICAL",   "name_en": "Environmental & Chemical",     "name_zh": "環境/化學檢測",
+     "description": "Environmental and chemical substance regulations (RoHS, REACH, TSCA)", "icon": "leaf"},
+    {"code": "COMPANY_REG",    "name_en": "Company Registration",         "name_zh": "公司設立合規",
+     "description": "Legal entity establishment requirements for each country", "icon": "building"},
+]
+
+SEED_DIR = Path(__file__).parent.parent / "data" / "seed"
+SEED_FILES = [
+    "usa_regulations.json",
+    "eu_regulations.json",
+    "japan_regulations.json",
+    "china_regulations.json",
+]
+
+
+def main():
+    print("Creating database tables...")
+    create_db_and_tables()
+
+    with Session(engine) as session:
+        # Seed countries
+        print("Seeding countries...")
+        for c in COUNTRIES:
+            existing = session.get(Country, c["id"])
+            if not existing:
+                session.add(Country(**c))
+        session.commit()
+
+        # Seed domains
+        print("Seeding domains...")
+        from sqlmodel import select
+        for d in DOMAINS:
+            existing = session.exec(
+                select(Domain).where(Domain.code == d["code"])
+            ).first()
+            if not existing:
+                session.add(Domain(**d))
+        session.commit()
+
+        # Seed regulations
+        print("Seeding regulations...")
+        total = 0
+        for filename in SEED_FILES:
+            path = SEED_DIR / filename
+            if not path.exists():
+                print(f"  Skipping {filename} (not found)")
+                continue
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for item in data:
+                if item.get("last_verified_date"):
+                    item["last_verified_date"] = date.fromisoformat(item["last_verified_date"])
+                reg = Regulation(**item)
+                session.add(reg)
+                total += 1
+            print(f"  Loaded {len(data)} from {filename}")
+        session.commit()
+        print(f"\nDone! {total} regulations seeded.")
+
+
+if __name__ == "__main__":
+    main()
