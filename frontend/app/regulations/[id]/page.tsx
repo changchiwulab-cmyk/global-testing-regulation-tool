@@ -127,7 +127,7 @@ export default async function RegulationDetailPage({ params }: PageProps) {
 
       {/* ESG section */}
       {(reg.esg_score != null || reg.carbon_requirement || reg.renewable_energy_target || reg.esg_tags?.length) && (
-        <section className="rounded-xl border border-green-200 bg-green-50 p-6">
+        <section className="rounded-2xl border border-green-200 bg-green-50 p-6">
           <h2 className="mb-4 text-lg font-semibold text-green-800 flex items-center gap-2">
             🌱 ESG 永續合規資訊
           </h2>
