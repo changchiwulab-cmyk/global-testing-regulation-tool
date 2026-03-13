@@ -38,12 +38,17 @@ class RegulationSummary(BaseModel):
     issuing_body: Optional[str]
     last_verified_date: Optional[date]
     official_url: Optional[str]
+    esg_score: Optional[int] = None
 
 
 class RegulationDetail(RegulationSummary):
     applicability: Optional[str]
     product_categories: Optional[List[str]]
     industry_tags: Optional[List[str]]
+    carbon_requirement: Optional[str] = None
+    esg_score: Optional[int] = None
+    renewable_energy_target: Optional[str] = None
+    esg_tags: list[str] = []
     requirements_en: Optional[str]
     requirements_zh: Optional[str]
     testing_procedure: Optional[str]

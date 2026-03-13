@@ -23,6 +23,7 @@ def list_regulations(
     certification: Optional[str] = Query(None),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
+    esg_only: Optional[bool] = Query(None, description="ESG score >= 3 only"),
     session: Session = Depends(get_session),
 ):
     countries = [c.strip() for c in country.split(",")] if country else None
@@ -31,6 +32,7 @@ def list_regulations(
         session, countries=countries, domains=domains,
         status=status, mandatory=mandatory, search=search,
         certification=certification, page=page, page_size=page_size,
+        esg_only=esg_only,
     )
 
 
