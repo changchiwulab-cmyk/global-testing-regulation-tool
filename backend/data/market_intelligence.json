@@ -1,0 +1,46 @@
+{
+  "countries": [
+    {
+      "id": "USA", "name_zh": "美國",
+      "market_size_usd_b": 12.5, "cagr_pct": 5.2, "year": 2025,
+      "drivers": ["FDA regulatory expansion","advanced manufacturing growth","ESG compliance demand"],
+      "challenges": ["High certification costs","Complex multi-agency requirements","Long approval timelines"],
+      "opportunities": ["Digital health device certification","Green chemistry compliance","Supply chain audit services"]
+    },
+    {
+      "id": "EU", "name_zh": "歐盟",
+      "market_size_usd_b": 10.8, "cagr_pct": 6.1, "year": 2025,
+      "drivers": ["CBAM carbon border tax","New EU MDR/IVDR requirements","Green Deal compliance"],
+      "challenges": ["Notified Body capacity shortage","MDR transition backlog","Multiple national requirements"],
+      "opportunities": ["CBAM verification services","MDR transition consulting","ESG reporting assurance"]
+    },
+    {
+      "id": "JPN", "name_zh": "日本",
+      "market_size_usd_b": 4.2, "cagr_pct": 3.1, "year": 2025,
+      "drivers": ["Semiconductor supply chain audits","ESG investment screening","Carbon neutrality 2050"],
+      "challenges": ["Language barrier for foreign entrants","Domestic lab preference","Complex JIS standards"],
+      "opportunities": ["Green hydrogen certification","EV battery testing","Cybersecurity certification"]
+    },
+    {
+      "id": "CHN", "name_zh": "中國",
+      "market_size_usd_b": 7.3, "cagr_pct": 8.4, "year": 2025,
+      "drivers": ["CCC expansion to new categories","Dual Carbon policy (2030/2060)","NEV boom"],
+      "challenges": ["Foreign lab access restrictions","Rapidly changing regulations","Geopolitical uncertainty"],
+      "opportunities": ["NEV battery and charging certification","Carbon verification","Cross-border e-commerce compliance"]
+    },
+    {
+      "id": "TWN", "name_zh": "台灣",
+      "market_size_usd_b": 2.508, "cagr_pct": 5.6, "year": 2025,
+      "drivers": ["Semiconductor supply chain quality","ESG mandates for listed companies","BSMI standard updates"],
+      "challenges": ["Small domestic market","Talent shortage in specialized testing","High lab investment costs"],
+      "opportunities": ["Semiconductor/IC testing hub for Asia","ESG assurance for Taiwan-listed companies","Regional gateway for SEA entry"]
+    },
+    {
+      "id": "VNM", "name_zh": "越南",
+      "market_size_usd_b": 0.85, "cagr_pct": 12.3, "year": 2025,
+      "drivers": ["China+1 manufacturing shift","FTA compliance (EVFTA, RCEP, CPTPP)","FDI surge"],
+      "challenges": ["Limited accredited lab capacity","Evolving regulatory framework","Infrastructure gaps outside cities"],
+      "opportunities": ["Factory audit services for relocated manufacturers","FTA origin verification","Environmental compliance for export manufacturers"]
+    }
+  ]
+}
