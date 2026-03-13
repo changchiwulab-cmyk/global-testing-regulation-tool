@@ -8,6 +8,8 @@ const ALL_COUNTRIES = [
   { id: "EU",  flag: "🇪🇺", zh: "歐盟",   en: "EU" },
   { id: "JPN", flag: "🇯🇵", zh: "日本",   en: "Japan" },
   { id: "CHN", flag: "🇨🇳", zh: "中國",   en: "China" },
+  { id: "TWN", flag: "🇹🇼", zh: "台灣",   en: "Taiwan" },
+  { id: "VNM", flag: "🇻🇳", zh: "越南",   en: "Vietnam" },
 ];
 
 interface Props {

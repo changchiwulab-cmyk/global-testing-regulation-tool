@@ -5,7 +5,7 @@ import type { DomainCell } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_COUNTRIES = ["USA", "EU", "JPN", "CHN"];
+const DEFAULT_COUNTRIES = ["USA", "EU", "JPN", "CHN", "TWN", "VNM"];
 
 interface PageProps {
   searchParams: Promise<Record<string, string>>;
