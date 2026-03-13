@@ -36,6 +36,7 @@ export interface RegulationSummary {
   estimated_cost_usd: number | null;
   issuing_body: string | null;
   official_url: string | null;
+  esg_score?: number | null;
 }
 
 export interface RegulationDetail extends RegulationSummary {
@@ -52,6 +53,10 @@ export interface RegulationDetail extends RegulationSummary {
   pinecone_id: string | null;
   created_at: string;
   updated_at: string;
+  carbon_requirement?: string | null;
+  esg_score?: number | null;
+  renewable_energy_target?: string | null;
+  esg_tags?: string[];
 }
 
 export interface PaginatedRegulations {
@@ -143,4 +148,49 @@ export interface RegulationFilters {
   status?: RegulationStatus;
   mandatory?: boolean;
   page?: number;
+  esg_only?: boolean;
+}
+
+// ─── Market Intelligence ──────────────────────────────────────────────────────
+
+export interface MarketCountry {
+  id: string;
+  name_zh: string;
+  market_size_usd_b: number;
+  cagr_pct: number;
+  year: number;
+  drivers: string[];
+  challenges: string[];
+  opportunities: string[];
+}
+
+export interface MarketIntelligenceResponse {
+  countries: MarketCountry[];
+}
+
+// ─── Planner ──────────────────────────────────────────────────────────────────
+
+export interface PlannerItem {
+  country: string;
+  domain: string;
+  days: number;
+  cost: number;
+}
+
+export interface PlannerStrategy {
+  total_days: number;
+  total_cost: number;
+  items: PlannerItem[];
+}
+
+export interface PlannerRequest {
+  countries: string[];
+  domains: string[];
+}
+
+export interface PlannerResponse {
+  parallel: PlannerStrategy;
+  sequential: PlannerStrategy;
+  recommended: 'parallel' | 'sequential';
+  savings_days: number;
 }
