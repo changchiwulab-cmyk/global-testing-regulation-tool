@@ -14,6 +14,8 @@ const COUNTRY_COLORS: Record<string, string> = {
   EU:  "bg-indigo-600",
   JPN: "bg-red-600",
   CHN: "bg-rose-700",
+  TWN: "bg-emerald-600",
+  VNM: "bg-red-700",
 };
 
 export function RegulationCard({ regulation: r }: Props) {
@@ -38,6 +40,11 @@ export function RegulationCard({ regulation: r }: Props) {
             )}
             {domain && (
               <Badge variant="outline">{domain.zh}</Badge>
+            )}
+            {r.esg_score != null && r.esg_score >= 3 && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
+                🌱 ESG {r.esg_score}/5
+              </span>
             )}
           </div>
           <h3 className="font-semibold text-slate-800 leading-snug group-hover:text-blue-600 transition-colors">
