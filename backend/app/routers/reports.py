@@ -1,11 +1,12 @@
 import uuid
 import asyncio
+from datetime import datetime, timezone
 from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
 from sqlmodel import Session
 from ..database import get_session
-from ..schemas.report import ReportGenerateRequest, ReportStatusResponse, ReportStatus
+from ..schemas.report import ReportGenerateRequest, ReportStatusResponse, ReportStatus, ReportFormat
 from ..config import settings
 
 router = APIRouter(prefix="/reports", tags=["reports"])
@@ -15,11 +16,16 @@ _jobs: dict[str, dict] = {}
 
 
 async def _generate_report_job(job_id: str, request: ReportGenerateRequest, session: Session):
+    _jobs[job_id]["status"] = ReportStatus.generating
     try:
-        output_dir = Path(settings.REPORTS_OUTPUT_DIR)
+        output_dir = settings.reports_output_dir_abs
         output_dir.mkdir(parents=True, exist_ok=True)
 
-        if request.format == "pdf":
+        # Allow `title` as alias for `company_name`
+        if request.title and not request.company_name:
+            request.company_name = request.title
+
+        if request.format == ReportFormat.pdf:
             from ..services.report_service import generate_pdf
             path = output_dir / f"{job_id}.pdf"
             generate_pdf(session, request, str(path))
@@ -28,11 +34,11 @@ async def _generate_report_job(job_id: str, request: ReportGenerateRequest, sess
             path = output_dir / f"{job_id}.xlsx"
             generate_excel(session, request, str(path))
 
-        _jobs[job_id]["status"] = ReportStatus.done
+        _jobs[job_id]["status"] = ReportStatus.ready
         _jobs[job_id]["file_path"] = str(path)
     except Exception as e:
-        _jobs[job_id]["status"] = ReportStatus.failed
-        _jobs[job_id]["error"] = str(e)
+        _jobs[job_id]["status"] = ReportStatus.error
+        _jobs[job_id]["error_message"] = str(e)
 
 
 @router.post("/generate", response_model=ReportStatusResponse)
@@ -41,9 +47,21 @@ async def generate_report(
     session: Session = Depends(get_session),
 ):
     job_id = str(uuid.uuid4())
-    _jobs[job_id] = {"status": ReportStatus.processing, "file_path": None, "error": None}
+    now = datetime.now(timezone.utc).isoformat()
+    _jobs[job_id] = {
+        "status": ReportStatus.pending,
+        "format": request.format,
+        "file_path": None,
+        "error_message": None,
+        "created_at": now,
+    }
     asyncio.create_task(_generate_report_job(job_id, request, session))
-    return ReportStatusResponse(job_id=job_id, status=ReportStatus.processing)
+    return ReportStatusResponse(
+        job_id=job_id,
+        status=ReportStatus.pending,
+        format=request.format,
+        created_at=now,
+    )
 
 
 @router.get("/status/{job_id}", response_model=ReportStatusResponse)
@@ -51,18 +69,24 @@ def report_status(job_id: str):
     job = _jobs.get(job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
-    download_url = f"/api/v1/reports/download/{job_id}" if job["status"] == ReportStatus.done else None
+    download_url = (
+        f"/api/v1/reports/download/{job_id}"
+        if job["status"] == ReportStatus.ready
+        else None
+    )
     return ReportStatusResponse(
         job_id=job_id,
         status=job["status"],
+        format=job.get("format"),
         download_url=download_url,
-        error=job.get("error"),
+        error_message=job.get("error_message"),
+        created_at=job.get("created_at"),
     )
 
 
 @router.get("/download/{job_id}")
 def download_report(job_id: str):
     job = _jobs.get(job_id)
-    if not job or job["status"] != ReportStatus.done:
+    if not job or job["status"] != ReportStatus.ready:
         raise HTTPException(status_code=404, detail="Report not ready or not found")
     return FileResponse(job["file_path"], filename=Path(job["file_path"]).name)

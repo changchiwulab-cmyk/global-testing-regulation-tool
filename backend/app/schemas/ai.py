@@ -10,10 +10,11 @@ class AIQueryRequest(BaseModel):
 
 
 class RegulationSource(BaseModel):
-    id: int
+    regulation_id: int          # frontend uses regulation_id (not id)
     title_en: str
     country_id: str
-    certification_code: Optional[str]
+    domain_code: str
+    regulation_code: Optional[str]
     relevance_score: float
 
 

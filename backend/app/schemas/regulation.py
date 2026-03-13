@@ -9,9 +9,11 @@ class CountryOut(BaseModel):
     name_zh: str
     flag_emoji: Optional[str]
     region: Optional[str]
+    currency: Optional[str]
 
 
 class DomainOut(BaseModel):
+    id: int
     code: str
     name_en: str
     name_zh: str
@@ -62,4 +64,4 @@ class PaginatedRegulations(BaseModel):
     total: int
     page: int
     page_size: int
-    pages: int
+    total_pages: int          # frontend uses total_pages

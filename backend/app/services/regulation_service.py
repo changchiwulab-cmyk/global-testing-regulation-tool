@@ -105,7 +105,7 @@ def search_regulations(
         total=total,
         page=page,
         page_size=page_size,
-        pages=pages,
+        total_pages=pages,
     )
 
 

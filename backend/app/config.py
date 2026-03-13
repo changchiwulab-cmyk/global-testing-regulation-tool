@@ -30,5 +30,15 @@ class Settings(BaseSettings):
     def allowed_origins_list(self) -> list[str]:
         return [o.strip() for o in self.ALLOWED_ORIGINS.split(",")]
 
+    @property
+    def reports_output_dir_abs(self) -> Path:
+        """Absolute path to the exports directory, resolved from backend root."""
+        p = Path(self.REPORTS_OUTPUT_DIR)
+        if p.is_absolute():
+            return p
+        # Strip leading ./ and resolve relative to the backend directory
+        rel = self.REPORTS_OUTPUT_DIR.lstrip("./")
+        return Path(__file__).parent.parent / rel
+
 
 settings = Settings()

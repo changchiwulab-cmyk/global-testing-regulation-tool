@@ -43,6 +43,25 @@ async def query_rag(
     start_ms = int(time.time() * 1000)
     session_id = request.session_id or str(uuid.uuid4())
 
+    # Graceful fallback when API keys are not configured
+    if not settings.PINECONE_API_KEY or not settings.ANTHROPIC_API_KEY:
+        missing = []
+        if not settings.PINECONE_API_KEY:
+            missing.append("PINECONE_API_KEY")
+        if not settings.ANTHROPIC_API_KEY:
+            missing.append("ANTHROPIC_API_KEY")
+        return AIQueryResponse(
+            answer=(
+                f"⚠️ AI assistant is not configured yet. "
+                f"Please set the following environment variables in backend/.env: "
+                f"{', '.join(missing)}. "
+                f"See backend/.env for setup instructions."
+            ),
+            sources=[],
+            session_id=session_id,
+            tokens_used=0,
+        )
+
     pc = Pinecone(api_key=settings.PINECONE_API_KEY)
     index = pc.Index(settings.PINECONE_INDEX_NAME)
 
@@ -109,10 +128,11 @@ async def query_rag(
 
     sources = [
         RegulationSource(
-            id=reg.id,
+            regulation_id=reg.id,
             title_en=reg.title_en,
             country_id=reg.country_id,
-            certification_code=reg.certification_code,
+            domain_code=reg.domain_code,
+            regulation_code=reg.regulation_code,
             relevance_score=scores.get(reg.id, 0.0),
         )
         for reg in regulations

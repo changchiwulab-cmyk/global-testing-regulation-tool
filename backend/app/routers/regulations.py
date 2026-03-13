@@ -37,15 +37,25 @@ def list_regulations(
 @router.get("/countries", response_model=list[CountryOut])
 def list_countries(session: Session = Depends(get_session)):
     rows = get_all_countries(session)
-    return [CountryOut(id=r.id, name_en=r.name_en, name_zh=r.name_zh,
-                        flag_emoji=r.flag_emoji, region=r.region) for r in rows]
+    return [
+        CountryOut(
+            id=r.id, name_en=r.name_en, name_zh=r.name_zh,
+            flag_emoji=r.flag_emoji, region=r.region, currency=r.currency,
+        )
+        for r in rows
+    ]
 
 
 @router.get("/domains", response_model=list[DomainOut])
 def list_domains(session: Session = Depends(get_session)):
     rows = get_all_domains(session)
-    return [DomainOut(code=r.code, name_en=r.name_en, name_zh=r.name_zh,
-                       description=r.description, icon=r.icon) for r in rows]
+    return [
+        DomainOut(
+            id=r.id, code=r.code, name_en=r.name_en, name_zh=r.name_zh,
+            description=r.description, icon=r.icon,
+        )
+        for r in rows
+    ]
 
 
 @router.get("/{regulation_id}", response_model=RegulationDetail)

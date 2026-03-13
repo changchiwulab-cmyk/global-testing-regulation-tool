@@ -75,8 +75,8 @@ export interface RegulationSource {
 export interface AIQueryRequest {
   question: string;
   session_id?: string;
-  country_filter?: string;
-  domain_filter?: string;
+  country_filter?: string[];   // backend accepts string[]
+  domain_filter?: string[];
 }
 
 export interface AIQueryResponse {

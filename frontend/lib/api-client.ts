@@ -64,7 +64,8 @@ export function askAI(req: AIQueryRequest): Promise<AIQueryResponse> {
 }
 
 export function fetchSuggestedQuestions(): Promise<string[]> {
-  return get<string[]>("/ai/suggested-questions");
+  return get<{ questions: string[] }>("/ai/suggested-questions")
+    .then((r) => r.questions);
 }
 
 // ─── Compare ──────────────────────────────────────────────────────────────────
