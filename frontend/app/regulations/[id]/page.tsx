@@ -124,6 +124,43 @@ export default async function RegulationDetailPage({ params }: PageProps) {
           </ul>
         </section>
       )}
+
+      {/* ESG section */}
+      {(reg.esg_score != null || reg.carbon_requirement || reg.renewable_energy_target || reg.esg_tags?.length) && (
+        <section className="rounded-xl border border-green-200 bg-green-50 p-6">
+          <h2 className="mb-4 text-lg font-semibold text-green-800 flex items-center gap-2">
+            🌱 ESG 永續合規資訊
+          </h2>
+          {reg.esg_score != null && (
+            <div className="mb-3 flex items-center gap-2">
+              <span className="text-sm font-medium text-green-700">ESG 評分：</span>
+              <span className="text-2xl font-bold text-green-900">{reg.esg_score}</span>
+              <span className="text-sm text-green-600">/ 5</span>
+            </div>
+          )}
+          {reg.carbon_requirement && (
+            <div className="mb-2">
+              <span className="text-sm font-medium text-green-700">碳排要求：</span>
+              <p className="mt-1 text-sm text-green-900">{reg.carbon_requirement}</p>
+            </div>
+          )}
+          {reg.renewable_energy_target && (
+            <div className="mb-2">
+              <span className="text-sm font-medium text-green-700">再生能源目標：</span>
+              <p className="mt-1 text-sm text-green-900">{reg.renewable_energy_target}</p>
+            </div>
+          )}
+          {reg.esg_tags && reg.esg_tags.length > 0 && (
+            <div className="flex flex-wrap gap-2 mt-2">
+              {reg.esg_tags.map(tag => (
+                <span key={tag} className="rounded-full bg-green-200 px-3 py-1 text-xs text-green-800">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }
