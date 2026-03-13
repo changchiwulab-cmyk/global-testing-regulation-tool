@@ -6,7 +6,7 @@ from app.database import create_db_and_tables
 # Import models so SQLModel registers them before create_all
 from app.models import Country, Domain, Regulation, QueryLog  # noqa: F401
 
-from app.routers import regulations, ai, compare, reports
+from app.routers import regulations, ai, compare, reports, market, planner
 
 app = FastAPI(
     title="Global Testing Regulations API",
@@ -37,3 +37,5 @@ app.include_router(regulations.router, prefix="/api/v1")
 app.include_router(ai.router, prefix="/api/v1")
 app.include_router(compare.router, prefix="/api/v1")
 app.include_router(reports.router, prefix="/api/v1")
+app.include_router(market.router,   prefix="/api/v1")
+app.include_router(planner.router,  prefix="/api/v1")
