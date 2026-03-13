@@ -63,6 +63,7 @@ export default async function RegulationsPage({ searchParams }: PageProps) {
     status:    sp.status as RegulationFilters["status"],
     mandatory: sp.mandatory !== undefined ? sp.mandatory === "true" : undefined,
     page:      sp.page ? Number(sp.page) : 1,
+    esg_only:  sp.esg_only === "true",
   };
 
   return (
