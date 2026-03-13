@@ -8,10 +8,12 @@ from ..services.compare_service import get_comparison_matrix
 
 router = APIRouter(prefix="/compare", tags=["compare"])
 
+_DEFAULT_COUNTRIES = "USA,EU,JPN,CHN"
+
 
 @router.get("/matrix")
 def comparison_matrix(
-    countries: str = Query(..., description="Comma-separated country codes"),
+    countries: str = Query(_DEFAULT_COUNTRIES, description="Comma-separated country codes"),
     domain: Optional[str] = Query(None, description="Comma-separated domain codes"),
     session: Session = Depends(get_session),
 ):

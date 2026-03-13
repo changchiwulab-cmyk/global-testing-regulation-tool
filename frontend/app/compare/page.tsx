@@ -1,8 +1,11 @@
 import { fetchComparisonMatrix } from "@/lib/api-client";
+import { CountrySelector } from "@/components/compare/CountrySelector";
 import { DOMAIN_LABELS, COMPLEXITY_LABEL, formatDays, formatCurrency } from "@/lib/utils";
 import type { DomainCell } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+
+const DEFAULT_COUNTRIES = ["USA", "EU", "JPN", "CHN"];
 
 interface PageProps {
   searchParams: Promise<Record<string, string>>;
@@ -44,16 +47,23 @@ function DomainCellView({ cell }: { cell: DomainCell }) {
 
 export default async function ComparePage({ searchParams }: PageProps) {
   const sp = await searchParams;
-  const countriesParam = sp.countries ? sp.countries.split(",") : undefined;
+  const selectedCountries = sp.countries ? sp.countries.split(",") : DEFAULT_COUNTRIES;
 
   let matrix;
   try {
-    matrix = await fetchComparisonMatrix(countriesParam);
+    matrix = await fetchComparisonMatrix(selectedCountries);
   } catch {
     return (
-      <div className="rounded-xl border border-red-200 bg-red-50 p-8 text-center text-red-600">
-        <p className="font-medium">無法載入比較矩陣</p>
-        <p className="text-sm mt-1">請確認後端服務正在執行</p>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-800">國家法規比較矩陣</h1>
+          <p className="text-slate-500 mt-1">各國各領域認證複雜度、時程與費用一覽</p>
+        </div>
+        <CountrySelector selectedCountries={selectedCountries} />
+        <div className="rounded-xl border border-red-200 bg-red-50 p-8 text-center text-red-600">
+          <p className="font-medium">無法載入比較矩陣</p>
+          <p className="text-sm mt-1">請確認後端服務正在執行</p>
+        </div>
       </div>
     );
   }
@@ -66,6 +76,9 @@ export default async function ComparePage({ searchParams }: PageProps) {
         <h1 className="text-2xl font-bold text-slate-800">國家法規比較矩陣</h1>
         <p className="text-slate-500 mt-1">各國各領域認證複雜度、時程與費用一覽</p>
       </div>
+
+      {/* Country selector — pure client component, no Suspense needed */}
+      <CountrySelector selectedCountries={selectedCountries} />
 
       {/* Legend */}
       <div className="flex items-center gap-4 text-sm">
