@@ -9,6 +9,8 @@ const COUNTRIES = [
   { id: "EU",  label: "🇪🇺 歐盟" },
   { id: "JPN", label: "🇯🇵 日本" },
   { id: "CHN", label: "🇨🇳 中國" },
+  { id: "TWN", label: "🇹🇼 台灣" },
+  { id: "VNM", label: "🇻🇳 越南" },
 ];
 
 const DOMAINS = [
