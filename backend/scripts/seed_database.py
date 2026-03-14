@@ -18,6 +18,8 @@ COUNTRIES = [
     {"id": "EU",  "name_en": "European Union", "name_zh": "歐盟", "flag_emoji": "🇪🇺", "region": "Europe", "currency": "EUR"},
     {"id": "JPN", "name_en": "Japan", "name_zh": "日本", "flag_emoji": "🇯🇵", "region": "Asia Pacific", "currency": "JPY"},
     {"id": "CHN", "name_en": "China", "name_zh": "中國", "flag_emoji": "🇨🇳", "region": "Asia Pacific", "currency": "CNY"},
+    {"id": "TWN", "name_en": "Taiwan",  "name_zh": "台灣", "flag_emoji": "🇹🇼", "region": "Asia-Pacific", "currency": "TWD"},
+    {"id": "VNM", "name_en": "Vietnam", "name_zh": "越南", "flag_emoji": "🇻🇳", "region": "Southeast Asia", "currency": "VND"},
 ]
 
 DOMAINS = [
@@ -37,6 +39,8 @@ SEED_FILES = [
     "eu_regulations.json",
     "japan_regulations.json",
     "china_regulations.json",
+    "twn_regulations.json",
+    "vnm_regulations.json",
 ]
 
 
@@ -73,13 +77,29 @@ def main():
                 print(f"  Skipping {filename} (not found)")
                 continue
             data = json.loads(path.read_text(encoding="utf-8"))
-            for item in data:
+            if isinstance(data, dict):
+                # wrapper format: {"country": {...}, "regulations": [...]}
+                country_id = data.get("country", {}).get("id")
+                regs_list = data.get("regulations", [])
+            else:
+                # flat list format (USA/EU/JPN/CHN files)
+                country_id = None
+                regs_list = data
+
+            for item in regs_list:
+                # Inject country_id from wrapper when not present in item
+                if country_id and not item.get("country_id"):
+                    item["country_id"] = country_id
+                # JSON-encode any list fields so SQLite receives strings
+                item["esg_tags"] = json.dumps(item.get("esg_tags") or [])
+                if isinstance(item.get("required_documents"), list):
+                    item["required_documents"] = json.dumps(item["required_documents"])
                 if item.get("last_verified_date"):
                     item["last_verified_date"] = date.fromisoformat(item["last_verified_date"])
                 reg = Regulation(**item)
                 session.add(reg)
                 total += 1
-            print(f"  Loaded {len(data)} from {filename}")
+            print(f"  Loaded {len(regs_list)} from {filename}")
         session.commit()
         print(f"\nDone! {total} regulations seeded.")
 

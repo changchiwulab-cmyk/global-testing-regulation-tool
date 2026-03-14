@@ -34,6 +34,7 @@ export function FilterPanel({ countries, domains }: Props) {
     domain:    searchParams.get("domain") ?? "",
     mandatory: searchParams.get("mandatory") ?? "",
     status:    searchParams.get("status") ?? "",
+    esg_only:  searchParams.get("esg_only") ?? "",
   };
 
   return (
@@ -103,8 +104,21 @@ export function FilterPanel({ countries, domains }: Props) {
         </select>
       </div>
 
+      {/* ESG only */}
+      <div>
+        <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={current.esg_only === "true"}
+            onChange={(e) => update("esg_only", e.target.checked ? "true" : "")}
+            className="h-4 w-4 rounded border-slate-300 text-green-600 focus:ring-green-500"
+          />
+          <span className="flex items-center gap-1">🌱 ESG 合規優先</span>
+        </label>
+      </div>
+
       {/* Clear */}
-      {(current.country || current.domain || current.mandatory || current.status) && (
+      {(current.country || current.domain || current.mandatory || current.status || current.esg_only) && (
         <button
           onClick={() => router.push(pathname)}
           className="w-full rounded-lg border border-slate-200 py-2 text-sm text-slate-500 hover:bg-slate-50 transition"

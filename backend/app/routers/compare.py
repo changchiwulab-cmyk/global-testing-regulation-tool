@@ -8,7 +8,7 @@ from ..services.compare_service import get_comparison_matrix
 
 router = APIRouter(prefix="/compare", tags=["compare"])
 
-_DEFAULT_COUNTRIES = "USA,EU,JPN,CHN"
+_DEFAULT_COUNTRIES = "USA,EU,JPN,CHN,TWN,VNM"
 
 
 @router.get("/matrix")

@@ -11,11 +11,13 @@ export const metadata: Metadata = {
 };
 
 const NAV_ITEMS = [
-  { href: "/",              label: "總覽" },
-  { href: "/regulations",   label: "法規查詢" },
-  { href: "/compare",       label: "國家比較" },
-  { href: "/ai-assistant",  label: "AI 助手" },
-  { href: "/reports",       label: "報告產生" },
+  { href: "/",                    label: "總覽" },
+  { href: "/regulations",         label: "法規查詢" },
+  { href: "/compare",             label: "國家比較" },
+  { href: "/ai-assistant",        label: "AI 助手" },
+  { href: "/reports",             label: "報告產生" },
+  { href: "/market-intelligence", label: "市場情報" },
+  { href: "/planner",             label: "時程規劃" },
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

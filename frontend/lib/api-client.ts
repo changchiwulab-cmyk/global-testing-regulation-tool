@@ -9,6 +9,9 @@ import type {
   ComparisonMatrix,
   ReportGenerateRequest,
   ReportStatusResponse,
+  MarketIntelligenceResponse,
+  PlannerRequest,
+  PlannerResponse,
 } from "./types";
 
 const BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
@@ -41,6 +44,7 @@ export function fetchRegulations(filters: RegulationFilters = {}): Promise<Pagin
   if (filters.status)    params.set("status", filters.status);
   if (filters.mandatory !== undefined) params.set("mandatory", String(filters.mandatory));
   if (filters.page)      params.set("page", String(filters.page));
+  if (filters.esg_only) params.set("esg_only", "true");
   const qs = params.toString();
   return get<PaginatedRegulations>(`/regulations${qs ? `?${qs}` : ""}`);
 }
@@ -91,3 +95,17 @@ export function fetchReportStatus(jobId: string): Promise<ReportStatusResponse> 
 export function reportDownloadUrl(jobId: string): string {
   return `${API}/reports/download/${jobId}`;
 }
+
+// ─── Market Intelligence ──────────────────────────────────────────────────────
+
+export async function fetchMarketIntelligence(): Promise<MarketIntelligenceResponse> {
+  return get<MarketIntelligenceResponse>('/market/intelligence');
+}
+
+// ─── Planner ──────────────────────────────────────────────────────────────────
+
+export async function calculatePlan(req: PlannerRequest): Promise<PlannerResponse> {
+  return post<PlannerResponse>('/planner/calculate', req);
+}
+
+export const exportPlanUrl = `${API}/planner/export`;

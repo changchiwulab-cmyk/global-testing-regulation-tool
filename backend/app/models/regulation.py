@@ -22,6 +22,10 @@ class Regulation(SQLModel, table=True):
     applicability: Optional[str] = None
     product_categories: Optional[str] = None    # JSON array string
     industry_tags: Optional[str] = None         # JSON array string
+    carbon_requirement: Optional[str] = Field(default=None)
+    esg_score: Optional[int] = Field(default=None)
+    renewable_energy_target: Optional[str] = Field(default=None)
+    esg_tags: Optional[str] = Field(default=None)  # JSON-encoded list[str]
 
     # Content
     summary_en: Optional[str] = None

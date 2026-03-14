@@ -33,6 +33,7 @@ def _to_summary(reg: Regulation) -> RegulationSummary:
         issuing_body=reg.issuing_body,
         last_verified_date=reg.last_verified_date,
         official_url=reg.official_url,
+        esg_score=reg.esg_score,
     )
 
 
@@ -42,6 +43,10 @@ def _to_detail(reg: Regulation) -> RegulationDetail:
         applicability=reg.applicability,
         product_categories=_parse_json_field(reg.product_categories),
         industry_tags=_parse_json_field(reg.industry_tags),
+        carbon_requirement=reg.carbon_requirement,
+        esg_score=reg.esg_score,
+        renewable_energy_target=reg.renewable_energy_target,
+        esg_tags=_parse_json_field(reg.esg_tags) or [],
         requirements_en=reg.requirements_en,
         requirements_zh=reg.requirements_zh,
         testing_procedure=reg.testing_procedure,
@@ -68,6 +73,7 @@ def search_regulations(
     certification: Optional[str] = None,
     page: int = 1,
     page_size: int = 20,
+    esg_only: Optional[bool] = None,
 ) -> PaginatedRegulations:
     stmt = select(Regulation)
 
@@ -82,6 +88,9 @@ def search_regulations(
     if certification:
         certs = [c.strip() for c in certification.split(",")]
         stmt = stmt.where(col(Regulation.certification_code).in_(certs))
+    if esg_only:
+        query = stmt.where(Regulation.esg_score >= 3)
+        stmt = query
     if search:
         term = f"%{search}%"
         stmt = stmt.where(
