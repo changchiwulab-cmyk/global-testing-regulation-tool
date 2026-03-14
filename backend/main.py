@@ -4,7 +4,7 @@ from app.config import settings
 from app.database import create_db_and_tables
 
 # Import models so SQLModel registers them before create_all
-from app.models import Country, Domain, Regulation, QueryLog  # noqa: F401
+from app.models import Country, Domain, Regulation, QueryLog, ScrapeLog  # noqa: F401
 
 from app.routers import regulations, ai, compare, reports, market, planner
 
