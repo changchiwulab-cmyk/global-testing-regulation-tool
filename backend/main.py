@@ -7,6 +7,7 @@ from app.database import create_db_and_tables
 from app.models import Country, Domain, Regulation, QueryLog, ScrapeLog  # noqa: F401
 
 from app.routers import regulations, ai, compare, reports, market, planner
+from app.routers.admin import router as admin_router
 
 app = FastAPI(
     title="Global Testing Regulations API",
@@ -39,3 +40,4 @@ app.include_router(compare.router, prefix="/api/v1")
 app.include_router(reports.router, prefix="/api/v1")
 app.include_router(market.router,   prefix="/api/v1")
 app.include_router(planner.router,  prefix="/api/v1")
+app.include_router(admin_router)
