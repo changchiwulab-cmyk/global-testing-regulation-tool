@@ -9,7 +9,7 @@ const FEATURES = [
     href: "/regulations",
     icon: "📋",
     title: "法規查詢",
-    desc: "搜尋並篩選美國、歐盟、日本、中國的最新法規與認證要求",
+    desc: "搜尋並篩選美國、歐盟、日本、中國、台灣、越南的最新法規與認證要求",
   },
   {
     href: "/compare",
@@ -40,7 +40,7 @@ async function getStats() {
     ]);
     return { total: regs.total, countries: countries.length, domains: domains.length };
   } catch {
-    return { total: 0, countries: 4, domains: 4 };
+    return { total: 0, countries: 6, domains: 4 };
   }
 }
 
@@ -59,7 +59,7 @@ export default async function HomePage() {
             全球檢測法規<br />一站式查詢平台
           </h1>
           <p className="text-blue-100 text-lg mb-8">
-            進軍美國、歐盟、日本、中國市場前，先了解產品安全認證、食品醫療法規、環境化學規範與公司設立要求。
+            進軍美國、歐盟、日本、中國、台灣、越南市場前，先了解產品安全認證、食品醫療法規、環境化學規範與公司設立要求。
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href="/regulations" className="rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-700 shadow hover:bg-blue-50 transition">

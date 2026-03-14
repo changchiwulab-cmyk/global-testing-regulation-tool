@@ -70,7 +70,7 @@ export default async function RegulationsPage({ searchParams }: PageProps) {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-800">法規查詢</h1>
-        <p className="text-slate-500 mt-1">搜尋美、歐、日、中四大市場的認證與合規要求</p>
+        <p className="text-slate-500 mt-1">搜尋美、歐、日、中、台、越六大市場的認證與合規要求</p>
       </div>
 
       <Suspense fallback={null}>
