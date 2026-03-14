@@ -1,7 +1,9 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.database import create_db_and_tables
+from app.scheduler import setup_scheduler
 
 # Import models so SQLModel registers them before create_all
 from app.models import Country, Domain, Regulation, QueryLog, ScrapeLog  # noqa: F401
@@ -9,10 +11,21 @@ from app.models import Country, Domain, Regulation, QueryLog, ScrapeLog  # noqa:
 from app.routers import regulations, ai, compare, reports, market, planner
 from app.routers.admin import router as admin_router
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_db_and_tables()
+    scheduler = setup_scheduler()
+    scheduler.start()
+    yield
+    scheduler.shutdown(wait=False)
+
+
 app = FastAPI(
     title="Global Testing Regulations API",
     description="API for querying global testing and certification regulations",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -22,11 +35,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-@app.on_event("startup")
-def on_startup():
-    create_db_and_tables()
 
 
 @app.get("/api/v1/health")
