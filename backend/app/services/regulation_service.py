@@ -44,7 +44,6 @@ def _to_detail(reg: Regulation) -> RegulationDetail:
         product_categories=_parse_json_field(reg.product_categories),
         industry_tags=_parse_json_field(reg.industry_tags),
         carbon_requirement=reg.carbon_requirement,
-        esg_score=reg.esg_score,
         renewable_energy_target=reg.renewable_energy_target,
         esg_tags=_parse_json_field(reg.esg_tags) or [],
         requirements_en=reg.requirements_en,
