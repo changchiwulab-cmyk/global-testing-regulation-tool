@@ -23,7 +23,7 @@ def tmp_engine(tmp_path):
     SQLModel.metadata.create_all(engine)
     # Seed minimum required foreign key data
     with Session(engine) as session:
-        session.execute(text("INSERT INTO countries (id, name_en, name_zh, flag_emoji, created_at) VALUES ('TW', 'Taiwan', '台灣', '🇹🇼', '2024-01-01 00:00:00')"))
+        session.execute(text("INSERT INTO countries (id, name_en, name_zh, flag_emoji, created_at) VALUES ('TWN', 'Taiwan', '台灣', '🇹🇼', '2024-01-01 00:00:00')"))
         session.execute(text("INSERT INTO domains (code, name_zh, name_en) VALUES ('PRODUCT_SAFETY', '商品安全', 'Product Safety')"))
         session.execute(text("INSERT INTO domains (code, name_zh, name_en) VALUES ('ENV_CHEMICAL', '環境化學', 'Environmental/Chemical')"))
         session.execute(text("INSERT INTO domains (code, name_zh, name_en) VALUES ('FOOD_MEDICAL', '食品醫療', 'Food/Medical')"))

@@ -1,6 +1,6 @@
 from sqlmodel import SQLModel, Field
 from typing import Optional
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 class QueryLog(SQLModel, table=True):
@@ -13,4 +13,4 @@ class QueryLog(SQLModel, table=True):
     ai_response: Optional[str] = None
     tokens_used: Optional[int] = None
     latency_ms: Optional[int] = None
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

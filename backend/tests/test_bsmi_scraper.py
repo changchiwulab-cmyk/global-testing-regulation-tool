@@ -102,28 +102,25 @@ class TestParsePage:
 
 
 class TestGetPageCount:
-    @pytest.mark.asyncio
-    async def test_returns_integer(self):
+    def test_returns_integer(self):
         """get_page_count should return an integer from the fixture HTML."""
         from app.scrapers.bsmi_scraper import BsmiScraper
         scraper = BsmiScraper()
-        result = await scraper.get_page_count(FIXTURE_HTML)
+        result = scraper.get_page_count(FIXTURE_HTML)
         assert isinstance(result, int)
 
-    @pytest.mark.asyncio
-    async def test_returns_correct_page_count(self):
+    def test_returns_correct_page_count(self):
         """Fixture contains pagination showing 24 total pages (last page nowPage=24)."""
         from app.scrapers.bsmi_scraper import BsmiScraper
         scraper = BsmiScraper()
-        result = await scraper.get_page_count(FIXTURE_HTML)
+        result = scraper.get_page_count(FIXTURE_HTML)
         assert result == 24, f"Expected 24 pages from fixture, got {result}"
 
-    @pytest.mark.asyncio
-    async def test_returns_at_least_one(self):
+    def test_returns_at_least_one(self):
         """Page count must be at least 1 even for minimal HTML."""
         from app.scrapers.bsmi_scraper import BsmiScraper
         scraper = BsmiScraper()
-        result = await scraper.get_page_count(FIXTURE_HTML)
+        result = scraper.get_page_count(FIXTURE_HTML)
         assert result >= 1
 
 
@@ -135,8 +132,7 @@ class TestScrapeAll:
         scraper = BsmiScraper()
         with patch.object(scraper, "_fetch_page", new_callable=AsyncMock) as mock_fetch:
             mock_fetch.return_value = FIXTURE_HTML
-            with patch.object(scraper, "get_page_count", new_callable=AsyncMock) as mock_count:
-                mock_count.return_value = 1
+            with patch.object(scraper, "get_page_count", return_value=1):
                 result = await scraper.scrape_all()
         assert isinstance(result, list)
 
@@ -147,11 +143,9 @@ class TestScrapeAll:
         scraper = BsmiScraper()
         with patch.object(scraper, "_fetch_page", new_callable=AsyncMock) as mock_fetch:
             mock_fetch.return_value = FIXTURE_HTML
-            with patch.object(scraper, "get_page_count", new_callable=AsyncMock) as mock_count:
-                mock_count.return_value = 3
+            with patch.object(scraper, "get_page_count", return_value=3):
                 result = await scraper.scrape_all()
         # _fetch_page should be called for page 1 (to get count) + pages 2,3 = 3 calls total
-        # OR first call already returned HTML from page 1, then 2 more calls — either 3 total is acceptable
         assert mock_fetch.call_count >= 1
 
     @pytest.mark.asyncio
@@ -161,8 +155,7 @@ class TestScrapeAll:
         scraper = BsmiScraper()
         with patch.object(scraper, "_fetch_page", new_callable=AsyncMock) as mock_fetch:
             mock_fetch.return_value = FIXTURE_HTML
-            with patch.object(scraper, "get_page_count", new_callable=AsyncMock) as mock_count:
-                mock_count.return_value = 1
+            with patch.object(scraper, "get_page_count", return_value=1):
                 result = await scraper.scrape_all()
         for item in result:
             assert isinstance(item, ScrapedRegulation)

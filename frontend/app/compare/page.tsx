@@ -14,7 +14,7 @@ interface PageProps {
 function ComplexityChip({ level }: { level: string }) {
   const info = COMPLEXITY_LABEL[level] ?? COMPLEXITY_LABEL.low;
   return (
-    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${info.color}`}>
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-wide ${info.color}`}>
       {info.zh}
     </span>
   );
@@ -22,24 +22,24 @@ function ComplexityChip({ level }: { level: string }) {
 
 function DomainCellView({ cell }: { cell: DomainCell }) {
   return (
-    <div className="space-y-1.5 p-3">
+    <div className="space-y-2 p-3.5">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-slate-500">{cell.regulation_count} 項法規</span>
+        <span className="text-[11px] text-[#86868b]">{cell.regulation_count} 項法規</span>
         <ComplexityChip level={cell.complexity} />
       </div>
       {cell.certifications.length > 0 && (
         <div className="flex flex-wrap gap-1">
           {cell.certifications.slice(0, 3).map((c) => (
-            <span key={c} className="rounded bg-blue-100 px-1.5 py-0.5 text-xs text-blue-700">{c}</span>
+            <span key={c} className="rounded-full bg-[#f5f5f7] px-2.5 py-0.5 text-[11px] text-[#1d1d1f] font-medium">{c}</span>
           ))}
           {cell.certifications.length > 3 && (
-            <span className="text-xs text-slate-400">+{cell.certifications.length - 3}</span>
+            <span className="text-[11px] text-[#86868b]">+{cell.certifications.length - 3}</span>
           )}
         </div>
       )}
-      <div className="text-xs text-slate-400 space-y-0.5">
-        {cell.avg_timeline_days != null && <div>⏱ {formatDays(cell.avg_timeline_days)}</div>}
-        {cell.avg_cost_usd != null && <div>💰 {formatCurrency(cell.avg_cost_usd)}</div>}
+      <div className="text-[11px] text-[#86868b] space-y-0.5">
+        {cell.avg_timeline_days != null && <div>{formatDays(cell.avg_timeline_days)}</div>}
+        {cell.avg_cost_usd != null && <div>{formatCurrency(cell.avg_cost_usd)}</div>}
       </div>
     </div>
   );
@@ -54,15 +54,15 @@ export default async function ComparePage({ searchParams }: PageProps) {
     matrix = await fetchComparisonMatrix(selectedCountries);
   } catch {
     return (
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-800">國家法規比較矩陣</h1>
-          <p className="text-slate-500 mt-1">各國各領域認證複雜度、時程與費用一覽</p>
+      <div className="space-y-8">
+        <div className="text-center pt-4">
+          <h1 className="text-[34px] font-bold tracking-[-0.01em] text-[#1d1d1f]">國家法規比較矩陣</h1>
+          <p className="text-[17px] text-[#6e6e73] mt-2">各國各領域認證複雜度、時程與費用一覽</p>
         </div>
         <CountrySelector selectedCountries={selectedCountries} />
-        <div className="rounded-xl border border-red-200 bg-red-50 p-8 text-center text-red-600">
-          <p className="font-medium">無法載入比較矩陣</p>
-          <p className="text-sm mt-1">請確認後端服務正在執行</p>
+        <div className="glass-card p-16 text-center">
+          <p className="text-[15px] font-medium text-[#1d1d1f]">無法載入比較矩陣</p>
+          <p className="text-[13px] text-[#86868b] mt-1">請確認後端服務正在執行</p>
         </div>
       </div>
     );
@@ -71,62 +71,57 @@ export default async function ComparePage({ searchParams }: PageProps) {
   const domains = matrix.domains;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-800">國家法規比較矩陣</h1>
-        <p className="text-slate-500 mt-1">各國各領域認證複雜度、時程與費用一覽</p>
+    <div className="space-y-10">
+      <div className="text-center pt-4">
+        <h1 className="text-[34px] font-bold tracking-[-0.01em] text-[#1d1d1f]">國家法規比較矩陣</h1>
+        <p className="text-[17px] text-[#6e6e73] mt-2">各國各領域認證複雜度、時程與費用一覽</p>
       </div>
 
-      {/* Country selector — pure client component, no Suspense needed */}
       <CountrySelector selectedCountries={selectedCountries} />
 
       {/* Legend */}
-      <div className="flex items-center gap-4 text-sm">
-        <span className="text-slate-500">複雜度：</span>
+      <div className="flex items-center justify-center gap-5 text-[13px]">
+        <span className="text-[#86868b]">複雜度：</span>
         {Object.entries(COMPLEXITY_LABEL).map(([k, v]) => (
-          <span key={k} className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${v.color}`}>
+          <span key={k} className={`inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide ${v.color}`}>
             {v.zh}
           </span>
         ))}
       </div>
 
       {/* Matrix table */}
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
-        <table className="min-w-full bg-white text-sm">
+      <div className="overflow-x-auto glass-card !rounded-2xl overflow-hidden">
+        <table className="min-w-full text-[13px]">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50">
-              <th className="sticky left-0 z-10 bg-slate-50 px-4 py-3 text-left font-semibold text-slate-700 w-40">
+            <tr className="border-b border-[rgba(0,0,0,0.06)] bg-[#fafafa]">
+              <th className="sticky left-0 z-10 bg-[#fafafa] px-5 py-4 text-left text-[11px] font-semibold text-[#86868b] uppercase tracking-wider w-44">
                 國家 / 地區
               </th>
               {domains.map((d) => (
-                <th key={d} className="px-4 py-3 text-left font-semibold text-slate-700 min-w-48">
+                <th key={d} className="px-5 py-4 text-left text-[11px] font-semibold text-[#86868b] uppercase tracking-wider min-w-48">
                   <div>{DOMAIN_LABELS[d]?.zh ?? d}</div>
-                  <div className="text-xs font-normal text-slate-400">{DOMAIN_LABELS[d]?.en ?? ""}</div>
+                  <div className="text-[10px] font-normal text-[#86868b] mt-0.5">{DOMAIN_LABELS[d]?.en ?? ""}</div>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
             {matrix.countries.map((country, idx) => (
-              <tr key={country.country_id} className={idx % 2 === 0 ? "bg-white" : "bg-slate-50/50"}>
-                <td className="sticky left-0 z-10 px-4 py-3 font-medium text-slate-700 border-r border-slate-100" style={{ background: idx % 2 === 0 ? "white" : "rgb(248 250 252 / 0.5)" }}>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl">{country.flag_emoji}</span>
+              <tr key={country.country_id} className={`border-b border-[rgba(0,0,0,0.04)] transition-colors duration-200 hover:bg-[#f5f5f7]/50`}>
+                <td className="sticky left-0 z-10 px-5 py-4 font-medium text-[#1d1d1f] border-r border-[rgba(0,0,0,0.04)]" style={{ background: idx % 2 === 0 ? "white" : "#fafafa" }}>
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-lg">{country.flag_emoji}</span>
                     <div>
-                      <div>{country.country_name_zh}</div>
-                      <div className="text-xs text-slate-400">{country.country_name_en}</div>
+                      <div className="text-[13px] font-medium">{country.country_name_zh}</div>
+                      <div className="text-[11px] text-[#86868b]">{country.country_name_en}</div>
                     </div>
                   </div>
                 </td>
                 {domains.map((d) => {
                   const cell = country.domains[d];
                   return (
-                    <td key={d} className="border-l border-slate-100 align-top">
-                      {cell ? (
-                        <DomainCellView cell={cell} />
-                      ) : (
-                        <div className="p-3 text-center text-slate-300 text-xs">—</div>
-                      )}
+                    <td key={d} className="border-l border-[rgba(0,0,0,0.04)] align-top" style={{ background: idx % 2 === 0 ? "white" : "#fafafa" }}>
+                      {cell ? <DomainCellView cell={cell} /> : <div className="p-3.5 text-center text-[#86868b] text-[12px]">—</div>}
                     </td>
                   );
                 })}
@@ -136,7 +131,7 @@ export default async function ComparePage({ searchParams }: PageProps) {
         </table>
       </div>
 
-      <p className="text-xs text-slate-400 text-right">
+      <p className="text-[11px] text-[#86868b] text-right tracking-wide">
         資料更新時間：{new Date(matrix.generated_at).toLocaleString("zh-TW")}
       </p>
     </div>

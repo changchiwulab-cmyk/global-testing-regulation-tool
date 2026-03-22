@@ -1,13 +1,16 @@
+import logging
 import uuid
 import asyncio
 from datetime import datetime, timezone
 from pathlib import Path
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 from sqlmodel import Session
-from ..database import get_session
+from ..database import engine
 from ..schemas.report import ReportGenerateRequest, ReportStatusResponse, ReportStatus, ReportFormat
 from ..config import settings
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 
@@ -15,7 +18,7 @@ router = APIRouter(prefix="/reports", tags=["reports"])
 _jobs: dict[str, dict] = {}
 
 
-async def _generate_report_job(job_id: str, request: ReportGenerateRequest, session: Session):
+async def _generate_report_job(job_id: str, request: ReportGenerateRequest):
     _jobs[job_id]["status"] = ReportStatus.generating
     try:
         output_dir = settings.reports_output_dir_abs
@@ -25,27 +28,26 @@ async def _generate_report_job(job_id: str, request: ReportGenerateRequest, sess
         if request.title and not request.company_name:
             request.company_name = request.title
 
-        if request.format == ReportFormat.pdf:
-            from ..services.report_service import generate_pdf
-            path = output_dir / f"{job_id}.pdf"
-            generate_pdf(session, request, str(path))
-        else:
-            from ..services.report_service import generate_excel
-            path = output_dir / f"{job_id}.xlsx"
-            generate_excel(session, request, str(path))
+        with Session(engine) as session:
+            if request.format == ReportFormat.pdf:
+                from ..services.report_service import generate_pdf
+                path = output_dir / f"{job_id}.pdf"
+                generate_pdf(session, request, str(path))
+            else:
+                from ..services.report_service import generate_excel
+                path = output_dir / f"{job_id}.xlsx"
+                generate_excel(session, request, str(path))
 
         _jobs[job_id]["status"] = ReportStatus.ready
         _jobs[job_id]["file_path"] = str(path)
     except Exception as e:
+        logger.exception("Report generation failed for job %s", job_id)
         _jobs[job_id]["status"] = ReportStatus.error
         _jobs[job_id]["error_message"] = str(e)
 
 
 @router.post("/generate", response_model=ReportStatusResponse)
-async def generate_report(
-    request: ReportGenerateRequest,
-    session: Session = Depends(get_session),
-):
+async def generate_report(request: ReportGenerateRequest):
     job_id = str(uuid.uuid4())
     now = datetime.now(timezone.utc).isoformat()
     _jobs[job_id] = {
@@ -55,7 +57,7 @@ async def generate_report(
         "error_message": None,
         "created_at": now,
     }
-    asyncio.create_task(_generate_report_job(job_id, request, session))
+    asyncio.create_task(_generate_report_job(job_id, request))
     return ReportStatusResponse(
         job_id=job_id,
         status=ReportStatus.pending,
@@ -89,4 +91,7 @@ def download_report(job_id: str):
     job = _jobs.get(job_id)
     if not job or job["status"] != ReportStatus.ready:
         raise HTTPException(status_code=404, detail="Report not ready or not found")
-    return FileResponse(job["file_path"], filename=Path(job["file_path"]).name)
+    file_path = Path(job["file_path"])
+    if not file_path.exists():
+        raise HTTPException(status_code=410, detail="報告檔案已過期，請重新產生")
+    return FileResponse(str(file_path), filename=file_path.name)

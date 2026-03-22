@@ -1,6 +1,6 @@
 from sqlmodel import SQLModel, Field
 from typing import Optional
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 
 
 class Regulation(SQLModel, table=True):
@@ -56,5 +56,5 @@ class Regulation(SQLModel, table=True):
     effective_date: Optional[date] = None
     expiry_date: Optional[date] = None
     pinecone_id: Optional[str] = None
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-    updated_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

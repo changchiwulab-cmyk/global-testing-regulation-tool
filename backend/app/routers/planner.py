@@ -65,52 +65,49 @@ def calculate_plan(req: PlannerRequest, session: Session = Depends(get_session))
 @router.post("/export")
 def export_plan(req: PlannerResponse):
     """Generate a PDF summary report for the planner result."""
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib import colors
-    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
-    from reportlab.lib.styles import getSampleStyleSheet
+    import logging
+    _logger = logging.getLogger(__name__)
+    try:
+        from reportlab.lib import colors
+        from reportlab.platypus import Table, TableStyle, Paragraph, Spacer
 
-    # CJK FONTS: Register a CID font so Chinese characters render correctly.
-    # Default Helvetica will show blank boxes for Chinese text.
-    from reportlab.pdfbase import pdfmetrics
-    from reportlab.pdfbase.cidfonts import UnicodeCIDFont
-    pdfmetrics.registerFont(UnicodeCIDFont('STSong-Light'))
+        from ..services.report_service import create_pdf_doc_with_cjk_styles
 
-    buf = BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4)
-    styles = getSampleStyleSheet()
-    # Override Title/Normal styles to use CJK font
-    styles["Title"].fontName = "STSong-Light"
-    styles["Normal"].fontName = "STSong-Light"
-    elems = []
+        buf = BytesIO()
+        doc, styles, cjk_font = create_pdf_doc_with_cjk_styles(buf)
+        elems = []
 
-    elems.append(Paragraph("多國認證時程規劃報告", styles["Title"]))
-    elems.append(Spacer(1, 12))
+        elems.append(Paragraph("多國認證時程規劃報告", styles["Title"]))
+        elems.append(Spacer(1, 12))
 
-    data = [["策略", "總天數", "總費用 (USD)", "建議"]]
-    data.append(["平行",      f"{req.parallel.total_days:.0f}",
-                 f"${req.parallel.total_cost:,.0f}",   "✓" if req.recommended == "parallel"   else ""])
-    data.append(["序列 ×0.85", f"{req.sequential.total_days:.0f}",
-                 f"${req.sequential.total_cost:,.0f}", "✓" if req.recommended == "sequential" else ""])
+        data = [["策略", "總天數", "總費用 (USD)", "建議"]]
+        data.append(["平行",      f"{req.parallel.total_days:.0f}",
+                     f"${req.parallel.total_cost:,.0f}",   "✓" if req.recommended == "parallel"   else ""])
+        data.append(["序列 ×0.85", f"{req.sequential.total_days:.0f}",
+                     f"${req.sequential.total_cost:,.0f}", "✓" if req.recommended == "sequential" else ""])
 
-    t = Table(data)
-    t.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0f4c81")),
-        ("TEXTCOLOR",  (0, 0), (-1, 0), colors.whitesmoke),
-        ("GRID",       (0, 0), (-1, -1), 1, colors.black),
-        ("FONTSIZE",   (0, 0), (-1, -1), 10),
-    ]))
-    elems.append(t)
-    elems.append(Spacer(1, 12))
-    elems.append(Paragraph(
-        f"建議策略: {req.recommended} | 節省天數: {req.savings_days:.0f} 天",
-        styles["Normal"],
-    ))
+        t = Table(data)
+        t.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0f4c81")),
+            ("TEXTCOLOR",  (0, 0), (-1, 0), colors.whitesmoke),
+            ("FONTNAME",   (0, 0), (-1, -1), cjk_font),
+            ("GRID",       (0, 0), (-1, -1), 1, colors.black),
+            ("FONTSIZE",   (0, 0), (-1, -1), 10),
+        ]))
+        elems.append(t)
+        elems.append(Spacer(1, 12))
+        elems.append(Paragraph(
+            f"建議策略: {req.recommended} | 節省天數: {req.savings_days:.0f} 天",
+            styles["Normal"],
+        ))
 
-    doc.build(elems)
-    buf.seek(0)
-    return StreamingResponse(
-        buf,
-        media_type="application/pdf",
-        headers={"Content-Disposition": "attachment; filename=planner-report.pdf"},
-    )
+        doc.build(elems)
+        buf.seek(0)
+        return StreamingResponse(
+            buf,
+            media_type="application/pdf",
+            headers={"Content-Disposition": "attachment; filename=planner-report.pdf"},
+        )
+    except Exception as exc:
+        _logger.exception("Planner PDF export failed")
+        raise HTTPException(500, "規劃報告匯出失敗，請稍後再試") from exc

@@ -28,10 +28,12 @@ class BsmiScraper:
 
         list_div = soup.find("div", class_="list")
         if not list_div:
+            logger.warning("BSMI HTML structure changed: <div class='list'> not found")
             return results
 
         ul = list_div.find("ul")
         if not ul:
+            logger.warning("BSMI HTML structure changed: <ul> not found inside <div class='list'>")
             return results
 
         for li in ul.find_all("li"):
@@ -98,7 +100,7 @@ class BsmiScraper:
 
         return results
 
-    async def get_page_count(self, html: str) -> int:
+    def get_page_count(self, html: str) -> int:
         """Extract total number of pages from the listing HTML."""
         soup = BeautifulSoup(html, "html.parser")
 
@@ -127,6 +129,7 @@ class BsmiScraper:
                 except ValueError:
                     pass
 
+        logger.warning("Could not determine page count from HTML, defaulting to 1")
         return 1
 
     async def _fetch_page(self, page_no: int = 1) -> str:
@@ -151,7 +154,7 @@ class BsmiScraper:
     async def scrape_all(self) -> list[ScrapedRegulation]:
         """Fetch all pages and return all regulations."""
         first_page_html = await self._fetch_page(1)
-        total_pages = await self.get_page_count(first_page_html)
+        total_pages = self.get_page_count(first_page_html)
         all_items = self.parse_page(first_page_html)
         for page_no in range(2, total_pages + 1):
             html = await self._fetch_page(page_no)

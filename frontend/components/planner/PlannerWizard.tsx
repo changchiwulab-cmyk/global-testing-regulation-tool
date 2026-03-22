@@ -29,11 +29,7 @@ export function PlannerWizard({ onResult }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState<string | null>(null);
 
-  function toggleItem(
-    list: string[],
-    setList: (v: string[]) => void,
-    id: string
-  ) {
+  function toggleItem(list: string[], setList: (v: string[]) => void, id: string) {
     setList(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
   }
 
@@ -46,10 +42,7 @@ export function PlannerWizard({ onResult }: Props) {
     setError(null);
     setLoading(true);
     try {
-      const result = await calculatePlan({
-        countries: selectedCountries,
-        domains:   selectedDomains,
-      });
+      const result = await calculatePlan({ countries: selectedCountries, domains: selectedDomains });
       onResult(result);
     } catch {
       setError("無法計算時程規劃，請確認後端服務正在執行");
@@ -59,18 +52,14 @@ export function PlannerWizard({ onResult }: Props) {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-6"
-    >
-      <h2 className="font-semibold text-slate-700 text-lg">規劃設定</h2>
+    <form onSubmit={handleSubmit} className="glass-card p-8 space-y-8">
+      <h2 className="text-[13px] font-semibold text-[#86868b] uppercase tracking-[0.08em]">規劃設定</h2>
 
-      {/* Country selection */}
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-3">
-          目標市場 <span className="text-slate-400 font-normal">（可多選）</span>
+        <label className="block text-[13px] text-[#6e6e73] mb-3">
+          目標市場 <span className="text-[#86868b]">（可多選）</span>
         </label>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2.5">
           {COUNTRIES.map((c) => {
             const active = selectedCountries.includes(c.id);
             return (
@@ -78,10 +67,10 @@ export function PlannerWizard({ onResult }: Props) {
                 key={c.id}
                 type="button"
                 onClick={() => toggleItem(selectedCountries, setSelectedCountries, c.id)}
-                className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition ${
+                className={`flex items-center gap-2 rounded-full border px-5 py-2.5 text-[13px] font-medium transition-all duration-300 ${
                   active
-                    ? "border-blue-500 bg-blue-500 text-white shadow-sm"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                    ? "border-[#0071e3] bg-[#0071e3] text-white shadow-sm shadow-blue-500/15"
+                    : "border-[rgba(0,0,0,0.08)] bg-white text-[#1d1d1f] hover:border-[rgba(0,0,0,0.15)]"
                 }`}
               >
                 <span>{c.flag}</span>
@@ -92,12 +81,11 @@ export function PlannerWizard({ onResult }: Props) {
         </div>
       </div>
 
-      {/* Domain selection */}
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-3">
-          法規領域 <span className="text-slate-400 font-normal">（可多選）</span>
+        <label className="block text-[13px] text-[#6e6e73] mb-3">
+          法規領域 <span className="text-[#86868b]">（可多選）</span>
         </label>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2.5">
           {DOMAINS.map((d) => {
             const active = selectedDomains.includes(d.id);
             return (
@@ -105,10 +93,10 @@ export function PlannerWizard({ onResult }: Props) {
                 key={d.id}
                 type="button"
                 onClick={() => toggleItem(selectedDomains, setSelectedDomains, d.id)}
-                className={`rounded-full border px-3 py-1.5 text-sm font-medium transition ${
+                className={`rounded-full border px-5 py-2.5 text-[13px] font-medium transition-all duration-300 ${
                   active
-                    ? "border-indigo-500 bg-indigo-500 text-white shadow-sm"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                    ? "border-[#1d1d1f] bg-[#1d1d1f] text-white"
+                    : "border-[rgba(0,0,0,0.08)] bg-white text-[#1d1d1f] hover:border-[rgba(0,0,0,0.15)]"
                 }`}
               >
                 {d.label}
@@ -119,17 +107,15 @@ export function PlannerWizard({ onResult }: Props) {
       </div>
 
       {error && (
-        <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-2">
-          {error}
-        </p>
+        <p className="text-[13px] text-red-700 bg-red-50/80 border border-red-100/60 rounded-2xl px-5 py-3.5">{error}</p>
       )}
 
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed"
+        className="w-full rounded-full bg-[#0071e3] px-6 py-4 text-[15px] font-semibold text-white transition-all duration-300 hover:bg-[#0077ed] hover:shadow-lg hover:shadow-blue-500/20 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:transform-none disabled:hover:shadow-none"
       >
-        {loading ? "計算中…" : "⚡ 計算認證時程規劃"}
+        {loading ? "計算中..." : "計算認證時程規劃"}
       </button>
     </form>
   );

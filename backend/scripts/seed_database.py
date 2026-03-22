@@ -31,6 +31,8 @@ DOMAINS = [
      "description": "Environmental and chemical substance regulations (RoHS, REACH, TSCA)", "icon": "leaf"},
     {"code": "COMPANY_REG",    "name_en": "Company Registration",         "name_zh": "公司設立合規",
      "description": "Legal entity establishment requirements for each country", "icon": "building"},
+    {"code": "ESG_REPORTING",  "name_en": "ESG Disclosure & Reporting",   "name_zh": "ESG 揭露與報告",
+     "description": "Sustainability reporting, TCFD, supply chain due diligence, and ESG disclosure mandates", "icon": "chart"},
 ]
 
 SEED_DIR = Path(__file__).parent.parent / "data" / "seed"
@@ -40,6 +42,8 @@ SEED_FILES = [
     "japan_regulations.json",
     "china_regulations.json",
     "twn_regulations.json",
+    "twn_esg_regulations.json",
+    "twn_testing_equipment_regulations.json",
     "vnm_regulations.json",
 ]
 

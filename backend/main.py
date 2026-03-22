@@ -37,6 +37,18 @@ app.add_middleware(
 )
 
 
+@app.get("/")
+def root():
+    """Root endpoint — redirect or show API info."""
+    return {
+        "name": "全球檢測法規工具 API",
+        "version": "1.0.0",
+        "docs": "/docs",
+        "health": "/api/v1/health",
+        "frontend": "http://localhost:3000",
+    }
+
+
 @app.get("/api/v1/health")
 def health():
     return {"status": "ok", "version": "1.0.0"}

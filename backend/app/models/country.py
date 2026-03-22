@@ -1,6 +1,6 @@
 from sqlmodel import SQLModel, Field
 from typing import Optional
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 class Country(SQLModel, table=True):
@@ -12,4 +12,4 @@ class Country(SQLModel, table=True):
     flag_emoji: Optional[str] = None
     region: Optional[str] = None
     currency: Optional[str] = None
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

@@ -2,10 +2,10 @@
 upserts regulations into the DB, and writes a ScrapeLog record.
 """
 import logging
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 from typing import Optional
 
-from sqlmodel import Session, create_engine
+from sqlmodel import Session
 from sqlalchemy import Engine, text
 
 from app.models.scrape_log import ScrapeLog
@@ -96,7 +96,7 @@ class BsmiScrapeService:
         """Insert a ScrapeLog row with status='running' and return the instance."""
         log = ScrapeLog(
             source="bsmi",
-            started_at=datetime.utcnow(),
+            started_at=datetime.now(timezone.utc),
             status="running",
         )
         with Session(self._engine) as session:
@@ -121,7 +121,7 @@ class BsmiScrapeService:
             if db_log is None:
                 logger.error("ScrapeLog id=%s not found during finish", log.id)
                 return
-            db_log.finished_at = datetime.utcnow()
+            db_log.finished_at = datetime.now(timezone.utc)
             db_log.status = status
             db_log.items_inserted = inserted
             db_log.items_updated = updated
@@ -178,16 +178,16 @@ class BsmiScrapeService:
                         """
                     ),
                     {
-                        "title_en": "",
+                        "title_en": item.title,
                         "title_zh": item.title,
                         "regulation_code": item.regulation_code,
-                        "country_id": "TW",
+                        "country_id": "TWN",
                         "domain_code": domain_code,
                         "data_source": "bsmi",
                         "official_url": item.official_url,
                         "mandatory": True,
                         "last_verified_date": today_str,
-                        "now": datetime.utcnow().isoformat(sep=" "),
+                        "now": datetime.now(timezone.utc).isoformat(sep=" "),
                     },
                 )
                 session.commit()
@@ -210,7 +210,7 @@ class BsmiScrapeService:
                 {
                     "title_zh": item.title,
                     "last_verified_date": today_str,
-                    "now": datetime.utcnow().isoformat(sep=" "),
+                    "now": datetime.now(timezone.utc).isoformat(sep=" "),
                     "id": existing_id,
                 },
             )

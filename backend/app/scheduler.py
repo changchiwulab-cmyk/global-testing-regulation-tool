@@ -15,6 +15,19 @@ async def _run_bsmi_scrape() -> None:
         logger.info("Scheduled BSMI scrape complete: %s", result)
     except Exception:
         logger.exception("Scheduled BSMI scrape failed")
+        # Mark any orphaned "running" logs as "failed"
+        try:
+            from sqlmodel import Session, text
+            from app.database import engine
+            with Session(engine) as session:
+                session.execute(text(
+                    "UPDATE scrape_logs SET status = 'failed', "
+                    "error_message = 'Scheduler-level exception' "
+                    "WHERE source = 'bsmi' AND status = 'running'"
+                ))
+                session.commit()
+        except Exception:
+            logger.exception("Failed to clean up orphaned scrape logs")
 
 
 def setup_scheduler() -> AsyncIOScheduler:
